@@ -2,6 +2,10 @@
 
 A tiny first-person dungeon crawler in raw WebGL2. You're a mage: throw fireballs and burn your way down 13 procedurally generated floors to reach the bottom.
 
+![The Hollow Bishop guards the stairs beneath stained glass in Sunfall Abbey](docs/64k/screenshots/bishop.jpg)
+
+*Sunfall Abbey, floor 4. The guardian screenshots use staged camera positions on High with seed `ember`.*
+
 This edition starts from Dungeon Descent with a **64 KiB (65,536-byte) ZIP budget**. The original game keeps its 13 KiB limit. The game generates its levels, textures, monsters, lighting and sound at runtime.
 
 This public repository starts with a single snapshot. Historical commit IDs in research notes and comparison scripts refer to earlier development builds outside this history. Supply a locally available revision when running comparisons.
@@ -10,9 +14,7 @@ This public repository starts with a single snapshot. Historical commit IDs in r
 
 The earlier [research](docs/research/README.md) and [balance reports](docs/balance.md) describe the original 13 KiB game.
 
-![A fireball bursting on a ghoul in a torchlit corridor](docs/combat.jpg)
-
-## Catacombs experiment
+## Three regions
 
 High graphics gives each region its own architecture and materials. The floor banner and the label below the map name the region. On floors 4, 9 and 13 the banner names the guardian. The HUD shows its remaining health.
 
@@ -122,11 +124,9 @@ Share the game URL including its date, for example `index.html#20261222`. Openin
 
 Retry as often as you like. A run and its retries keep the selected date across midnight. Press **Y** again on a title or result screen to select the latest challenge, or **N** for a random dungeon.
 
-![Daily dungeon title screen](docs/daily.png)
+![Daily dungeon title screen](docs/64k/screenshots/daily.jpg)
 
 ## What's in the dungeon
-
-![The three monsters, front and side](docs/monsters.jpg)
 
 - **Ghoul (red):** a hunched melee brute that hunts you down. Its jaw drops open as it swings its claws.
 - **Watcher (purple):** a floating eye that keeps its distance and fires glowing bolts. The iris brightens just before it shoots.
@@ -138,11 +138,19 @@ Retry as often as you like. A run and its retries keep the selected date across 
 | Drowned Cistern, 5–9 | Sidestep as the lurker lines up its lunge. | Leviathan alternates two eight-way rings. The gaps shift after each volley. |
 | Iron Crucible, 10–13 | Back out of the furnace golem’s ring before the slam. | Below half health the Golden Eye fires faster and swings its fan left and right. |
 
+![Leviathan above the flooded floor of the Drowned Cistern](docs/64k/screenshots/leviathan.jpg)
+
+*Drowned Cistern, floor 9. Watch for the gaps between Leviathan’s bolts.*
+
 Fire at a red keg to set off a chain reaction. The blast hits monsters within sight and leaves you unharmed. Break a marked crate for a 10 HP pickup. You can leave it for later on the same floor.
 
 See the [regional encounter playtests and graphics findings](docs/64k/encounters.md).
 
 Deeper floors have more monsters and fewer torches. The stone and fog shift from warm amber through cold teal to a dull red as you descend.
+
+![The Golden Eye flanked by a Watcher and a ghoul in the Iron Crucible](docs/64k/screenshots/eye.jpg)
+
+*Iron Crucible, floor 13. Defeat the Golden Eye to open the final stairs.*
 
 See the [graphics study](docs/graphics.md) for matched screenshots, performance measurements and architectural experiments.
 
@@ -240,6 +248,3 @@ See the [spell guide and gameplay plan](docs/gameplay.md) for upgrade values, th
 - Low graphics uses a contact shadow beneath each nearby monster.
 - The shadow tracing is heavy per-pixel work and hasn't been profiled on low-end GPUs.
 - Monsters are flat-coloured. A skin texture would need an extra vertex attribute.
-- Possible additions include keys and explosive barrels.
-
-![The exit stairs beyond a ghoul](docs/exit.jpg)
