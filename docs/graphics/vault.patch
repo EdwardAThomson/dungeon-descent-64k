@@ -1,0 +1,92 @@
+diff --git a/index.html b/index.html
+index cf5f152..52a21f8 100644
+--- a/index.html
++++ b/index.html
+@@ -69,10 +69,12 @@ col=uT*(.45+.4*hb)*(.55+.8*fb(vec2(u,P.y)*9.))*mix(.2,1.,smoothstep(.03,.1,e))
+ *(1.+.35*(smoothstep(.7,.92,f.y)-smoothstep(.3,.08,f.y)))*(.55+.45*step(hb,.93));
+ col=mix(col,vec3(.1,.17,.07),smoothstep(.5,.75,fb(vec2(u,P.y)*1.3+7.))*(1.-P.y)*.85);
+ ao=(.5+.5*smoothstep(0.,.45,P.y))*(.6+.4*smoothstep(1.,.7,P.y))*A(fu,-t)*A(1.-fu,t);}
++else if(m>1.7&&m<1.95)col=uT*(m<1.85?.36:.69)*(.5+.9*fb(P.xz*7.+P.y*3.))*(.67+.33*smoothstep(.78,1.,P.y));
+ else if(m<2.5){ao=A(g.x,vec2(-1,0))*A(1.-g.x,vec2(1,0))*A(g.y,vec2(0,-1))*A(1.-g.y,vec2(0,1));
+ if(m<1.5){vec2 f=fract(P.xz*2.);float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),dm=smoothstep(.55,.7,fb(P.xz*.9+3.));
+ col=mix(uT,vec3(.6),.6)*(.45+.7*fb(P.xz*7.))*(.6+.4*h(floor(P.xz*2.)))*mix(.3,1.,smoothstep(.015,.06,e))*mix(1.,.4,dm)
+ *(.45+.55*smoothstep(0.,.02,abs(fb(P.xz*2.3+9.)-.63)));w+=dm*.9;}
++
+ else{float bx=abs(fract(P.x*.5)-.5)*2.;
+ col=bx<.09?vec3(.22,.13,.07)*(.4+.9*ns(vec2(P.x*50.,P.z*2.))):uT*.45*(.4+.6*fb(P.xz*5.))*(.45+.55*smoothstep(.09,.22,bx));}}
+ else col=K.rgb;
+@@ -161,13 +163,63 @@ function load(){
+   // mesh
+   const L=[],quad=(a,b,c,d,n,m)=>{for(const p of[a,b,c,a,c,d])L.push(...p,...n,0,0,0,m)};
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(M[j*N+i]){
+-    quad([i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1],[0,1,0],1);
+-    quad([i,1,j],[i+1,1,j],[i+1,1,j+1],[i,1,j+1],[0,-1,0],2);
++    let vaulted=0;
++    for(const d of[0,1]){
++      const w=1-d,k=j*N+i,u=d+w*N,v=w+d*N;
++      if(M[k+u]||M[k-u]||!M[k+v]||!M[k-v])continue;
++      vaulted=1;
++      const point=(x,y,z)=>[i+.5+x*d+z*w,y,j+.5+x*w+z*d];
++      const end=a=>!M[k+2*a*v]||M[k+a*v+u]||M[k+a*v-u];
++      const r=end(-1)||end(1)||(i+j)%3==0;
++      for(let h=-4;h<4;h++){
++        const A=(b,z,l=0)=>point(.5*Math.sin(b*Math.PI/8),1+.38*(Math.cos(b*Math.PI/8)-Math.cos(3*Math.PI/8))-l,z);
++        const m=(h+.5)*Math.PI/8,n=[-Math.sin(m)*d,-Math.cos(m),-Math.sin(m)*w];
++        quad(A(h,-.5),A(h+1,-.5),A(h+1,.5),A(h,.5),n,1.8);
++        if(r)quad(A(h,-.09,.05),A(h+1,-.09,.05),A(h+1,.09,.05),A(h,.09,.05),n,1.9);
++        for(const a of[-1,1]){
++          const z=a*.5,t=a*.09,f=[a*w,0,a*d];
++          if(end(a))quad(A(h,z),A(h+1,z),point(Math.sin((h+1)*Math.PI/8)*.5,1,z),point(Math.sin(h*Math.PI/8)*.5,1,z),f,1.9);
++          if(r)quad(A(h,t),A(h+1,t),A(h+1,t,.05),A(h,t,.05),f,1.9);
++        }
++      }
++      if(r){
++        en=0;
++        for(const a of[-1,1]){
++          const post=(y,s,b)=>box(...point(a*(.5-s/2),y,0),s,b,.19,w*Math.PI/2,[.7,.66,.54],0);
++          post(.42,.055,.84);post(.82,.09,.09);post(.06,.08,.12);
++        }
++        for(let p=0;p<en;p++)L.push(EB[p]);
++      }
++    }
++    if(i!=exit.cx||j!=exit.cz)quad([i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1],[0,1,0],1);
++    if(!vaulted)quad([i,1,j],[i+1,1,j],[i+1,1,j+1],[i,1,j+1],[0,-1,0],2);
+     if(solid(i-1,j))quad([i,0,j],[i,0,j+1],[i,1,j+1],[i,1,j],[1,0,0],0);
+     if(solid(i+1,j))quad([i+1,0,j],[i+1,0,j+1],[i+1,1,j+1],[i+1,1,j],[-1,0,0],0);
+     if(solid(i,j-1))quad([i,0,j],[i+1,0,j],[i+1,1,j],[i,1,j],[0,0,1],0);
+     if(solid(i,j+1))quad([i,0,j+1],[i+1,0,j+1],[i+1,1,j+1],[i,1,j+1],[0,0,-1],0);
+   }
++  en=0;
++  const X=exit.cx+.5,Z=exit.cz+.5,S=[.65,.59,.49],G=[.08,1,.46];
++  for(let i=0;i<6;i++){
++    box(X,-.07-i*.035,Z+.5-(i+.5)/6,1,.12,1/6,0,S,3);
++    box(X,-.007-i*.035,Z+.38-i/6,.65,.005,.032,0,G,4);
++  }
++  for(const a of[-1,1])for(const b of[-1,1]){
++    const x=X+a*.405,z=Z+b*.405;
++    box(x,.14,z,.13,1.42,.13,0,S,0);
++    for(const y of[.07,.72]){
++      box(x,y,z,.19,.12,.19,0,S,3);
++      box(x,y+.075,z,.17,.03,.17,0,G,4);
++    }
++    box(x,.87,z,.19,.12,.19,0,S,0);
++  }
++  for(const a of[-1,1]){
++    box(X+a*.505,-.29,Z,.01,.58,1,0,S,3);
++    box(X,-.29,Z+a*.505,1,.58,.01,0,S,3);
++    box(X,.955,Z+a*.405,1,.09,.16,0,S,0);
++    box(X+a*.405,.955,Z,.16,.09,.64,0,S,0);
++  }
++  for(let i=0;i<en;i++)L.push(EB[i]);
+   ln=L.length/10;gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.STATIC_DRAW);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,N,N,0,gl.RED,gl.UNSIGNED_BYTE,M.map(v=>v*255));
+   mR=rng(seed+floor);st=0;
+@@ -349,7 +401,7 @@ function draw(){
+   for(const s of shots)box(s.x,.55,s.z,.1,.1,.1,T*9,[1,.3,1],4);
+   for(const p of parts)box(p.x,p.y,p.z,.06,.06,.06,p.l*9,p.k,3);
+   for(const p of picks){box(p.x,.3+Math.sin(T*3)*.04,p.z,.2,.07,.07,T*2,[1,.15,.15],4);box(p.x,.3+Math.sin(T*3)*.04,p.z,.07,.2,.07,T*2,[1,.15,.15],4)}
+-  box(exit.cx+.5,.03,exit.cz+.5,.7,.06,.7,0,[.15,.9,.45],4);box(exit.cx+.5,.5+Math.sin(T*2)*.1,exit.cz+.5,.16,.16,.16,T,[.3,1,.6],4);
++  box(exit.cx+.5,.43+Math.sin(T*2)*.05,exit.cz+.5,.12,.12,.12,T,[.08,1,.46],4,.78);
+   const g={x:pl.x,z:pl.z,a:ya};
+   if(tracer){const o={x:tracer.x,z:tracer.z,a:tracer.a};rel(o,.045,cy-.08,-tracer.d/2-.15,.012,.012,Math.max(.01,tracer.d-.5),[1,.85,.4],4)}
+   if(state=='play'){const sw=Math.sin(bob*.5)*.004,kz=kick*.03,ky=cy+kick*.006+Math.abs(Math.cos(bob*.5))*.003;
